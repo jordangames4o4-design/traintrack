@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Jouw persoonlijke werktracker voor treinbegeleiders.">
+  <link rel="manifest" href="manifest.json">
+  <title>TrainTrack</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#141f31;--panel2:#1b2a40;--line:#293a52;--muted:#9aabc1;--text:#f4f7fb;--accent:#50d6ae;--blue:#6cb8ff;--gold:#ffd166;--purple:#c3a2ff;--danger:#ff8b8b}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#101b2c 0,#0b1220 380px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+    .app{max-width:760px;margin:auto;padding:18px 15px 100px}.top{display:flex;align-items:center;justify-content:space-between;margin:6px 0 20px}
+    .brand{font-size:12px;letter-spacing:2px;color:var(--muted);font-weight:800}.title{font-size:27px;font-weight:850;margin:3px 0}
+    .sub{color:var(--muted);font-size:13px}.level,.panel,.stat,.achievement,.entry{background:var(--panel);border:1px solid var(--line);border-radius:18px}
+    .level{padding:17px;margin-bottom:14px;background:linear-gradient(135deg,#1d3650,#18263b)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px}.levelname{font-size:20px;font-weight:800;margin:8px 0 10px}
+    .pill{border-radius:999px;padding:5px 10px;background:#244d4a;color:#8cf0d0;font-size:12px;font-weight:800}
+    .bar{height:9px;border-radius:20px;background:#34445a;overflow:hidden}.bar>span{display:block;height:100%;background:var(--accent);border-radius:20px;width:0}
+    .small{font-size:12px;color:var(--muted);margin-top:7px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+    .stat{padding:14px}.stat .emoji{font-size:19px}.num{font-size:25px;font-weight:850;margin-top:5px;letter-spacing:-.5px}.label{font-size:12px;color:var(--muted)}
+    .panel{padding:16px;margin:13px 0}.panel h2{font-size:17px;margin:0 0 13px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    button{border:0;border-radius:13px;padding:13px 15px;background:var(--accent);color:#08251e;font-weight:850;font-size:14px;cursor:pointer}
+    button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+    button.danger{background:#482a34;color:#ffc0c0}.wide{width:100%}
+    nav{position:fixed;bottom:0;left:0;right:0;background:#101a2aee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
+    nav .navinner{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+    nav button{background:transparent;color:var(--muted);padding:9px 3px;font-size:11px}nav button.active{background:#20364a;color:var(--accent)}
+    .view{display:none}.view.active{display:block}
+    label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
+    input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0e1929;color:var(--text);font:inherit;min-width:0}
+    textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.hint{font-size:11px;color:var(--muted);margin-top:5px}
+    .entry{padding:13px;margin:9px 0}.entry strong{font-size:14px}.entrymeta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6}
+    .badgegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.achievement{padding:12px;opacity:.48}.achievement.unlocked{opacity:1;border-color:#397e70;background:#172e32}
+    .achicon{font-size:25px}.achname{font-size:13px;font-weight:800;margin:5px 0}.achdesc{font-size:11px;color:var(--muted)}
+    .compareline{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}.positive{color:var(--accent)}.negative{color:var(--danger)}
+    .empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}.toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#d7fff1;color:#09241c;padding:11px 16px;border-radius:999px;font-weight:800;font-size:13px;display:none;z-index:9;white-space:nowrap}
+    .muted{color:var(--muted)}.goalrow{display:flex;gap:9px;align-items:center}.goalrow input{max-width:130px}
+    @media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.badgegrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div><div class="brand">TRAINTRACK · JOUW WERKAVONTUUR</div><div class="title">Welkom terug! 🚆</div><div class="sub" id="todayText"></div></div>
+    <div style="font-size:34px">🚆</div>
+  </header>
+
+  <section id="dashboard" class="view active">
+    <div class="level">
+      <div class="row"><span class="sub">JOUW CONDUCTEURSNIVEAU</span><span class="pill" id="levelPill">LEVEL 1</span></div>
+      <div class="levelname" id="levelName">Starter</div>
+      <div class="bar"><span id="xpBar"></span></div>
+      <div class="small" id="xpText">0 XP · begin aan je eerste dienst</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="emoji">🎟️</div><div class="num" id="totalScans">0</div><div class="label">Tickets gescand</div></div>
+      <div class="stat"><div class="emoji">⚖️</div><div class="num" id="totalFindings">0</div><div class="label">Vaststellingen</div></div>
+      <div class="stat"><div class="emoji">🚆</div><div class="num" id="totalTrains">0</div><div class="label">Treinen begeleid</div></div>
+      <div class="stat"><div class="emoji">⏱️</div><div class="num" id="totalHours">0 u</div><div class="label">Gewerkte uren</div></div>
+    </div>
+    <button class="wide" onclick="showView('add')">＋ Nieuwe dienst registreren</button>
+    <div class="panel">
+      <div class="sectionhead"><h2>🎯 Maandelijks scan-doel</h2><span class="sub" id="goalPercent">0%</span></div>
+      <div class="bar"><span id="goalBar"></span></div>
+      <div class="small" id="goalText">Stel je maanddoel in bij Statistieken.</div>
+    </div>
+    <div class="panel">
+      <h2>🏅 Volgende mijlpalen</h2>
+      <div id="nextAchievements" class="badgegrid"></div>
+    </div>
+    <div class="panel">
+      <h2>🕒 Laatste diensten</h2>
+      <div id="recentEntries"></div>
+    </div>
+  </section>
+
+  <section id="add" class="view">
+    <div class="title">Nieuwe dienst ✍️</div><div class="sub">Vul je cijfers in na je dienst.</div>
+    <form id="entryForm" class="panel">
+      <label for="date">Datum</label><input id="date" type="date" required>
+      <label for="type">Diensttype</label><select id="type"><option>Vroege</option><option>Dag</option><option>Late</option><option>Nacht</option><option>Onderbroken dienst</option><option>Andere</option></select>
+      <div class="formgrid">
+        <div><label for="scans">Tickets gescand</label><input id="scans" type="number" min="0" step="1" value="0" required></div>
+        <div><label for="findings">Vaststellingen</label><input id="findings" type="number" min="0" step="1" value="0" required></div>
+        <div><label for="trains">Treinen begeleid</label><input id="trains" type="number" min="0" step="1" value="0" required></div>
+        <div><label for="hours">Gewerkte uren</label><input id="hours" type="number" min="0" max="24" step="0.25" value="0" required></div>
+        <div><label for="breaks">Pauze (minuten)</label><input id="breaks" type="number" min="0" step="1" value="0"></div>
+        <div><label for="km">Kilometers</label><input id="km" type="number" min="0" step="0.1" value="0"></div>
+      </div>
+      <label for="notes">Opmerkingen (optioneel)</label><textarea id="notes" placeholder="Bijvoorbeeld: drukke spits, speciale rit..."></textarea>
+      <p class="hint">Je gegevens worden op dit toestel opgeslagen. Vul geen namen, ticketgegevens of persoonsgegevens van reizigers in.</p>
+      <button class="wide" type="submit" style="margin-top:15px">💾 Dienst opslaan & XP verdienen</button>
+    </form>
+  </section>
+
+  <section id="history" class="view">
+    <div class="title">Mijn diensten 📚</div><div class="sub">Je volledige werkgeschiedenis.</div>
+    <div id="historyList"></div>
+    <button class="secondary wide" onclick="exportCSV()">⬇ Exporteer als CSV</button>
+  </section>
+
+  <section id="stats" class="view">
+    <div class="title">Statistieken 📊</div><div class="sub">Bekijk je vooruitgang en verbeter je records.</div>
+    <div class="panel">
+      <h2>🎯 Maandelijks doel</h2>
+      <label for="monthlyGoal">Doel ticketscans deze maand</label>
+      <div class="goalrow"><input id="monthlyGoal" type="number" min="1" step="1" value="5000"><button onclick="saveGoal()">Doel opslaan</button></div>
+      <div class="hint">Je doel wordt lokaal bewaard.</div>
+    </div>
+    <div class="panel"><h2>📅 Deze maand vs. vorige maand</h2><div id="comparison"></div></div>
+    <div class="panel"><h2>🏆 Persoonlijke records</h2><div id="records"></div></div>
+    <div class="panel"><h2>📈 Gemiddelden</h2><div id="averages"></div></div>
+    <div class="panel"><h2>🔐 Gegevens & back-up</h2>
+      <p class="sub">Maak regelmatig een back-up. Je gegevens staan alleen in deze browser op dit toestel.</p>
+      <button class="secondary wide" onclick="exportJSON()">⬇ Back-up downloaden</button>
+      <label for="importFile">Back-up terugzetten</label><input id="importFile" type="file" accept="application/json" onchange="importJSON(event)">
+      <button class="danger wide" style="margin-top:14px" onclick="clearAll()">Wis alle gegevens</button>
+    </div>
+  </section>
+</div>
+<nav><div class="navinner">
+  <button class="active" data-view="dashboard" onclick="showView('dashboard')">🏠<br>Home</button>
+  <button data-view="add" onclick="showView('add')">➕<br>Dienst</button>
+  <button data-view="history" onclick="showView('history')">📚<br>Geschiedenis</button>
+  <button data-view="stats" onclick="showView('stats')">🏆<br>Stats</button>
+</div></nav>
+<div id="toast" class="toast"></div>
+<script>
+const KEY='traintrack_entries_v1', GOAL='traintrack_goal_v1';
+let entries=loadEntries();
+const $=id=>document.getElementById(id);
+function loadEntries(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function saveEntries(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function n(v){return Number(v)||0}
+function fmt(v){return new Intl.NumberFormat('nl-BE',{maximumFractionDigits:1}).format(v)}
+function monthKey(d){return d.slice(0,7)}
+function sum(arr,key){return arr.reduce((a,e)=>a+n(e[key]),0)}
+function totalXP(){return entries.reduce((a,e)=>a+e.xp,0)}
+function levelInfo(xp){let level=Math.floor(xp/500)+1, within=xp%500;let names=['Starter','Perronverkenner','Ticketkampioen','Spoorprofessional','Conducteur-elite','Meester op het spoor'];return {level,within,name:names[Math.min(level-1,names.length-1)]}}
+function showToast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));render();window.scrollTo(0,0)}
+function achievements(){
+ const s=sum(entries,'scans'), f=sum(entries,'findings'), t=sum(entries,'trains');
+ return [
+  ['🚦','Eerste dienst','Registreer je eerste dienst',entries.length>=1],
+  ['🎟️','Ticketstarter','Scan 1.000 tickets',s>=1000],
+  ['🎫','Ticketmeester','Scan 10.000 tickets',s>=10000],
+  ['⚖️','Oog voor controle','Maak 25 vaststellingen',f>=25],
+  ['🚆','Spoorontdekker','Begeleid 50 treinen',t>=50],
+  ['🔥','Volhouder','Registreer 7 diensten',entries.length>=7],
+  ['🌟','Duizendpoot','Registreer 25 diensten',entries.length>=25],
+  ['🛤️','Kilometervreter','Leg 1.000 km vast',sum(entries,'km')>=1000]
+ ];
+}
+function render(){
+ const xp=totalXP(), li=levelInfo(xp), scans=sum(entries,'scans'), findings=sum(entries,'findings'), trains=sum(entries,'trains'), hours=sum(entries,'hours');
+ $('levelPill').textContent='LEVEL '+li.level;$('levelName').textContent=li.name;$('xpBar').style.width=(li.within/500*100)+'%';$('xpText').textContent=`${fmt(xp)} XP · ${fmt(li.within)} / 500 XP naar volgend level`;
+ $('totalScans').textContent=fmt(scans);$('totalFindings').textContent=fmt(findings);$('totalTrains').textContent=fmt(trains);$('totalHours').textContent=fmt(hours)+' u';
+ const now=new Date(), mk=now.toISOString().slice(0,7), thisMonth=entries.filter(e=>monthKey(e.date)===mk), goal=n(localStorage.getItem(GOAL))||5000, monthScans=sum(thisMonth,'scans'), pct=Math.min(100,Math.round(monthScans/goal*100));
+ $('goalPercent').textContent=pct+'%';$('goalBar').style.width=pct+'%';$('goalText').textContent=`${fmt(monthScans)} / ${fmt(goal)} tickets gescand deze maand`;
+ const unlocked=achievements();$('nextAchievements').innerHTML=unlocked.filter(a=>!a[3]).slice(0,4).map(a=>`<div class="achievement"><div class="achicon">${a[0]}</div><div class="achname">${a[1]}</div><div class="achdesc">${a[2]}</div></div>`).join('')||'<div class="sub">Alle huidige achievements behaald! 🚀</div>';
+ const recent=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);$('recentEntries').innerHTML=recent.length?recent.map(entryHTML).join(''):'<div class="empty">Nog geen diensten geregistreerd. Je eerste XP wacht op je!</div>';
+ $('historyList').innerHTML=entries.length?[...entries].sort((a,b)=>b.date.localeCompare(a.date)).map(entryHTML).join(''):'<div class="empty">Je geschiedenis is nog leeg.</div>';
+ const prev=new Date(now.getFullYear(),now.getMonth()-1,1).toISOString().slice(0,7), prevEntries=entries.filter(e=>monthKey(e.date)===prev);
+ const metrics=[['Tickets gescand','scans'],['Vaststellingen','findings'],['Treinen begeleid','trains'],['Gewerkte uren','hours'],['Kilometers','km']];
+ $('comparison').innerHTML=metrics.map(([label,key])=>{let a=sum(thisMonth,key),b=sum(prevEntries,key),diff=a-b,cls=diff>=0?'positive':'negative';return `<div class="compareline"><span>${label}</span><span>${fmt(a)} <span class="${cls}">(${diff>=0?'+':''}${fmt(diff)})</span></span></div>`}).join('')+`<div class="hint">Vergelijking met ${prev}. Een positieve verandering is groen.</div>`;
+ const best=(key)=>entries.length?Math.max(...entries.map(e=>n(e[key]))):0;
+ $('records').innerHTML=[['Meeste scans op één dag',fmt(best('scans'))],['Meeste vaststellingen op één dag',fmt(best('findings'))],['Meeste treinen op één dag',fmt(best('trains'))],['Langste dienst',fmt(best('hours'))+' uur'],['Meeste kilometers op één dag',fmt(best('km'))+' km']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
+ $('averages').innerHTML=[['Scans per dienst',entries.length?fmt(scans/entries.length):'0'],['Scans per gewerkt uur',hours?fmt(scans/hours):'0'],['Gemiddelde dienstduur',entries.length?fmt(hours/entries.length)+' u':'0 u'],['Totaal pauze',fmt(sum(entries,'breaks'))+' min']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
+ $('monthlyGoal').value=goal;
+}
+function entryHTML(e){return `<div class="entry"><div class="row"><strong>${new Date(e.date+'T12:00:00').toLocaleDateString('nl-BE')} · ${e.type}</strong><span class="pill">+${e.xp} XP</span></div><div class="entrymeta">🎟️ ${fmt(e.scans)} scans · ⚖️ ${fmt(e.findings)} vaststellingen · 🚆 ${fmt(e.trains)} treinen<br>⏱️ ${fmt(e.hours)} u · ☕ ${fmt(e.breaks)} min pauze · 🛤️ ${fmt(e.km)} km</div>${e.notes?`<div class="entrymeta">${escapeHTML(e.notes)}</div>`:''}</div>`}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('entryForm').addEventListener('submit',ev=>{
+ ev.preventDefault();const e={date:$('date').value,type:$('type').value,scans:n($('scans').value),findings:n($('findings').value),trains:n($('trains').value),hours:n($('hours').value),breaks:n($('breaks').value),km:n($('km').value),notes:$('notes').value.trim()};
+ if(!e.date){showToast('Kies eerst een datum.');return}
+ e.xp=50+Math.min(100,Math.floor(e.scans/100))+Math.min(50,e.trains*2)+Math.min(50,e.findings*3);
+ entries.push(e);saveEntries();$('entryForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('scans').value=0;$('findings').value=0;$('trains').value=0;$('hours').value=0;$('breaks').value=0;$('km').value=0;
+ showToast(`Dienst opgeslagen! +${e.xp} XP 🎉`);showView('dashboard');
+});
+function saveGoal(){let v=n($('monthlyGoal').value);if(v<1){showToast('Vul een doel groter dan nul in.');return}localStorage.setItem(GOAL,v);render();showToast('Maanddoel opgeslagen! 🎯')}
+function exportCSV(){if(!entries.length){showToast('Er zijn nog geen gegevens.');return}let cols=['date','type','scans','findings','trains','hours','breaks','km','xp','notes'];let csv=[cols.join(';'),...entries.map(e=>cols.map(k=>String(e[k]??'').replace(/;/g,',')).join(';'))].join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'traintrack-diensten.csv')}
+function exportJSON(){download(new Blob([JSON.stringify({entries,goal:localStorage.getItem(GOAL)||5000},null,2)],{type:'application/json'}),'traintrack-backup.json')}
+function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+function importJSON(ev){let file=ev.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error();if(!confirm('Je huidige gegevens worden vervangen. Doorgaan?'))return;entries=d.entries;saveEntries();if(d.goal)localStorage.setItem(GOAL,d.goal);render();showToast('Back-up teruggezet!')}catch{showToast('Dit back-upbestand is ongeldig.')}};r.readAsText(file)}
+function clearAll(){if(!confirm('Ben je zeker? Alle TrainTrack-gegevens op dit toestel worden verwijderd. Maak eerst een back-up als je ze wilt bewaren.'))return;entries=[];saveEntries();render();showToast('Gegevens gewist.')}
+$('todayText').textContent=new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('date').value=new Date().toISOString().slice(0,10);
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
