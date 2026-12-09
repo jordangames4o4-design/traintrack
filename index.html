@@ -35,7 +35,7 @@
     .achicon{font-size:25px}.achname{font-size:13px;font-weight:800;margin:5px 0}.achdesc{font-size:11px;color:var(--muted)}
     .compareline{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}.positive{color:var(--accent)}.negative{color:var(--danger)}
     .empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}.toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#d7fff1;color:#09241c;padding:11px 16px;border-radius:999px;font-weight:800;font-size:13px;display:none;z-index:9;white-space:nowrap}
-    .muted{color:var(--muted)}.goalrow{display:flex;gap:9px;align-items:center}.goalrow input{max-width:130px}
+    .muted{color:var(--muted)}.goalrow{display:flex;gap:9px;align-items:center}.goalrow input{max-width:130px}.entryactions{display:flex;gap:7px;margin-top:10px}.entryactions button{padding:8px 11px;font-size:12px}.chartrow{display:grid;grid-template-columns:78px 1fr 48px;gap:8px;align-items:center;margin:10px 0;font-size:12px}.chartbar{height:10px;background:#26384d;border-radius:20px;overflow:hidden}.chartbar span{display:block;height:100%;background:var(--accent);border-radius:20px}.timegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.formhint{font-size:11px;color:var(--muted);margin-top:5px}.hidden{display:none!important}
     @media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.badgegrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   </style>
 </head>
@@ -76,21 +76,30 @@
   </section>
 
   <section id="add" class="view">
-    <div class="title">Nieuwe dienst ✍️</div><div class="sub">Vul je cijfers in na je dienst.</div>
+    <div class="title" id="formTitle">Nieuwe dienst ✍️</div><div class="sub">Vul je cijfers in na je dienst. Je kunt diensten later altijd aanpassen.</div>
     <form id="entryForm" class="panel">
       <label for="date">Datum</label><input id="date" type="date" required>
       <label for="type">Diensttype</label><select id="type"><option>Vroege</option><option>Dag</option><option>Late</option><option>Nacht</option><option>Onderbroken dienst</option><option>Andere</option></select>
+      <div class="timegrid">
+        <div><label for="startTime">Startuur</label><input id="startTime" type="time" required></div>
+        <div><label for="plannedEndTime">Voorzien einduur</label><input id="plannedEndTime" type="time" required></div>
+        <div><label for="actualEndTime">Werkelijk einduur</label><input id="actualEndTime" type="time" required></div>
+      </div>
+      <div class="formhint">Ook nachtdiensten zijn mogelijk. Een einduur dat vroeger valt dan het startuur wordt automatisch op de volgende dag geplaatst.</div>
       <div class="formgrid">
         <div><label for="scans">Tickets gescand</label><input id="scans" type="number" min="0" step="1" value="0" required></div>
         <div><label for="findings">Vaststellingen</label><input id="findings" type="number" min="0" step="1" value="0" required></div>
         <div><label for="trains">Treinen begeleid</label><input id="trains" type="number" min="0" step="1" value="0" required></div>
-        <div><label for="hours">Gewerkte uren</label><input id="hours" type="number" min="0" max="24" step="0.25" value="0" required></div>
-        <div><label for="breaks">Pauze (minuten)</label><input id="breaks" type="number" min="0" step="1" value="0"></div>
-        <div><label for="km">Kilometers</label><input id="km" type="number" min="0" step="0.1" value="0"></div>
+        <div><label for="km">Kilometers</label><input id="km" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+      </div>
+      <div class="panel" style="margin:14px 0 0;padding:12px;background:#101b2c">
+        <div class="row"><span class="sub">Gewerkte tijd</span><strong id="liveHours">—</strong></div>
+        <div class="row" style="margin-top:7px"><span class="sub">Overuren</span><strong id="liveOvertime" class="positive">—</strong></div>
       </div>
       <label for="notes">Opmerkingen (optioneel)</label><textarea id="notes" placeholder="Bijvoorbeeld: drukke spits, speciale rit..."></textarea>
       <p class="hint">Je gegevens worden op dit toestel opgeslagen. Vul geen namen, ticketgegevens of persoonsgegevens van reizigers in.</p>
-      <button class="wide" type="submit" style="margin-top:15px">💾 Dienst opslaan & XP verdienen</button>
+      <button class="wide" type="submit" style="margin-top:15px" id="saveEntryBtn">💾 Dienst opslaan & XP verdienen</button>
+      <button class="secondary wide hidden" type="button" id="cancelEditBtn" style="margin-top:8px" onclick="cancelEdit()">Annuleren</button>
     </form>
   </section>
 
@@ -105,12 +114,17 @@
     <div class="panel">
       <h2>🎯 Maandelijks doel</h2>
       <label for="monthlyGoal">Doel ticketscans deze maand</label>
-      <div class="goalrow"><input id="monthlyGoal" type="number" min="1" step="1" value="5000"><button onclick="saveGoal()">Doel opslaan</button></div>
-      <div class="hint">Je doel wordt lokaal bewaard.</div>
+      <div class="goalrow"><input id="monthlyGoal" type="number" min="1" step="1" value="5000"></div>
+      <label for="findingsGoal">Doel vaststellingen deze maand</label><div class="goalrow"><input id="findingsGoal" type="number" min="0" step="1" value="25"></div>
+      <label for="kmGoal">Doel kilometers deze maand</label><div class="goalrow"><input id="kmGoal" type="number" min="0" step="0.01" value="1000"></div>
+      <button onclick="saveGoal()" style="margin-top:12px">Doelen opslaan</button>
+      <div class="hint">Je doelen worden lokaal bewaard.</div>
     </div>
     <div class="panel"><h2>📅 Deze maand vs. vorige maand</h2><div id="comparison"></div></div>
     <div class="panel"><h2>🏆 Persoonlijke records</h2><div id="records"></div></div>
     <div class="panel"><h2>📈 Gemiddelden</h2><div id="averages"></div></div>
+    <div class="panel"><h2>📊 Prestaties per maand</h2><div id="monthlyChart"></div></div>
+    <div class="panel"><h2>⏱️ Werkuren & overuren</h2><div id="timeStats"></div></div>
     <div class="panel"><h2>🔐 Gegevens & back-up</h2>
       <p class="sub">Maak regelmatig een back-up. Je gegevens staan alleen in deze browser op dit toestel.</p>
       <button class="secondary wide" onclick="exportJSON()">⬇ Back-up downloaden</button>
@@ -128,20 +142,47 @@
 <div id="toast" class="toast"></div>
 <script>
 const KEY='traintrack_entries_v1', GOAL='traintrack_goal_v1';
-let entries=loadEntries();
+let entries=loadEntries(), editingId=null;
 const $=id=>document.getElementById(id);
-function loadEntries(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function loadEntries(){try{return JSON.parse(localStorage.getItem(KEY)||'[]').map(e=>({...e,id:e.id||makeId()}))}catch{return []}}
+function makeId(){return 'tt_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
 function saveEntries(){localStorage.setItem(KEY,JSON.stringify(entries))}
 function n(v){return Number(v)||0}
-function fmt(v){return new Intl.NumberFormat('nl-BE',{maximumFractionDigits:1}).format(v)}
-function monthKey(d){return d.slice(0,7)}
+function fmt(v,d=2){return new Intl.NumberFormat('nl-BE',{minimumFractionDigits:0,maximumFractionDigits:d}).format(n(v))}
+function monthKey(d){return (d||'').slice(0,7)}
 function sum(arr,key){return arr.reduce((a,e)=>a+n(e[key]),0)}
-function totalXP(){return entries.reduce((a,e)=>a+e.xp,0)}
-function levelInfo(xp){let level=Math.floor(xp/500)+1, within=xp%500;let names=['Starter','Perronverkenner','Ticketkampioen','Spoorprofessional','Conducteur-elite','Meester op het spoor'];return {level,within,name:names[Math.min(level-1,names.length-1)]}}
+function durationMinutes(start,end){
+ if(!start||!end)return null;
+ const [sh,sm]=start.split(':').map(Number),[eh,em]=end.split(':').map(Number);
+ if([sh,sm,eh,em].some(Number.isNaN))return null;
+ let mins=(eh*60+em)-(sh*60+sm);
+ if(mins<0)mins+=1440;
+ return mins>0?mins:null;
+}
+function timeText(mins){
+ if(mins===null||mins===undefined)return '—';
+ return Math.floor(mins/60)+'u '+String(mins%60).padStart(2,'0')+'min';
+}
+function getHours(e){
+ if(Number.isFinite(e.hours))return e.hours;
+ const m=durationMinutes(e.startTime,e.actualEndTime);
+ return m===null?0:m/60;
+}
+function getOvertime(e){
+ if(Number.isFinite(e.overtimeMinutes))return e.overtimeMinutes;
+ if(e.startTime&&e.plannedEndTime&&e.actualEndTime){
+  const planned=durationMinutes(e.startTime,e.plannedEndTime),actual=durationMinutes(e.startTime,e.actualEndTime);
+  return planned===null||actual===null?null:Math.max(0,actual-planned);
+ }
+ return null;
+}
+function totalXP(){return entries.reduce((a,e)=>a+n(e.xp),0)}
+function levelInfo(xp){let level=Math.floor(xp/500)+1,within=xp%500;let names=['Starter','Perronverkenner','Ticketkampioen','Spoorprofessional','Conducteur-elite','Meester op het spoor'];return {level,within,name:names[Math.min(level-1,names.length-1)]}}
+function xpFor(e){return 50+Math.min(100,Math.floor(n(e.scans)/100))+Math.min(50,n(e.trains)*2)+Math.min(50,n(e.findings)*3)}
 function showToast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));render();window.scrollTo(0,0)}
 function achievements(){
- const s=sum(entries,'scans'), f=sum(entries,'findings'), t=sum(entries,'trains');
+ const s=sum(entries,'scans'),f=sum(entries,'findings'),t=sum(entries,'trains'),km=sum(entries,'km');
  return [
   ['🚦','Eerste dienst','Registreer je eerste dienst',entries.length>=1],
   ['🎟️','Ticketstarter','Scan 1.000 tickets',s>=1000],
@@ -150,44 +191,85 @@ function achievements(){
   ['🚆','Spoorontdekker','Begeleid 50 treinen',t>=50],
   ['🔥','Volhouder','Registreer 7 diensten',entries.length>=7],
   ['🌟','Duizendpoot','Registreer 25 diensten',entries.length>=25],
-  ['🛤️','Kilometervreter','Leg 1.000 km vast',sum(entries,'km')>=1000]
+  ['🛤️','Kilometervreter','Leg 1.000 km vast',km>=1000],
+  ['⏱️','Overurenmaker','Maak 10 uur overuren',entries.reduce((a,e)=>a+(getOvertime(e)||0),0)>=600]
  ];
 }
 function render(){
- const xp=totalXP(), li=levelInfo(xp), scans=sum(entries,'scans'), findings=sum(entries,'findings'), trains=sum(entries,'trains'), hours=sum(entries,'hours');
- $('levelPill').textContent='LEVEL '+li.level;$('levelName').textContent=li.name;$('xpBar').style.width=(li.within/500*100)+'%';$('xpText').textContent=`${fmt(xp)} XP · ${fmt(li.within)} / 500 XP naar volgend level`;
- $('totalScans').textContent=fmt(scans);$('totalFindings').textContent=fmt(findings);$('totalTrains').textContent=fmt(trains);$('totalHours').textContent=fmt(hours)+' u';
- const now=new Date(), mk=now.toISOString().slice(0,7), thisMonth=entries.filter(e=>monthKey(e.date)===mk), goal=n(localStorage.getItem(GOAL))||5000, monthScans=sum(thisMonth,'scans'), pct=Math.min(100,Math.round(monthScans/goal*100));
- $('goalPercent').textContent=pct+'%';$('goalBar').style.width=pct+'%';$('goalText').textContent=`${fmt(monthScans)} / ${fmt(goal)} tickets gescand deze maand`;
+ const xp=totalXP(),li=levelInfo(xp),scans=sum(entries,'scans'),findings=sum(entries,'findings'),trains=sum(entries,'trains'),hours=entries.reduce((a,e)=>a+getHours(e),0);
+ $('levelPill').textContent='LEVEL '+li.level;$('levelName').textContent=li.name;$('xpBar').style.width=(li.within/500*100)+'%';$('xpText').textContent=`${fmt(xp,0)} XP · ${fmt(li.within,0)} / 500 XP naar volgend level`;
+ $('totalScans').textContent=fmt(scans,0);$('totalFindings').textContent=fmt(findings,0);$('totalTrains').textContent=fmt(trains,0);$('totalHours').textContent=fmt(hours,2)+' u';
+ const now=new Date(),mk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),thisMonth=entries.filter(e=>monthKey(e.date)===mk),goal=getGoals(),monthScans=sum(thisMonth,'scans'),pct=Math.min(100,Math.round(monthScans/(goal.scans||5000)*100));
+ $('goalPercent').textContent=pct+'%';$('goalBar').style.width=pct+'%';$('goalText').textContent=`${fmt(monthScans,0)} / ${fmt(goal.scans||5000,0)} tickets gescand deze maand`;
  const unlocked=achievements();$('nextAchievements').innerHTML=unlocked.filter(a=>!a[3]).slice(0,4).map(a=>`<div class="achievement"><div class="achicon">${a[0]}</div><div class="achname">${a[1]}</div><div class="achdesc">${a[2]}</div></div>`).join('')||'<div class="sub">Alle huidige achievements behaald! 🚀</div>';
  const recent=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);$('recentEntries').innerHTML=recent.length?recent.map(entryHTML).join(''):'<div class="empty">Nog geen diensten geregistreerd. Je eerste XP wacht op je!</div>';
  $('historyList').innerHTML=entries.length?[...entries].sort((a,b)=>b.date.localeCompare(a.date)).map(entryHTML).join(''):'<div class="empty">Je geschiedenis is nog leeg.</div>';
- const prev=new Date(now.getFullYear(),now.getMonth()-1,1).toISOString().slice(0,7), prevEntries=entries.filter(e=>monthKey(e.date)===prev);
- const metrics=[['Tickets gescand','scans'],['Vaststellingen','findings'],['Treinen begeleid','trains'],['Gewerkte uren','hours'],['Kilometers','km']];
- $('comparison').innerHTML=metrics.map(([label,key])=>{let a=sum(thisMonth,key),b=sum(prevEntries,key),diff=a-b,cls=diff>=0?'positive':'negative';return `<div class="compareline"><span>${label}</span><span>${fmt(a)} <span class="${cls}">(${diff>=0?'+':''}${fmt(diff)})</span></span></div>`}).join('')+`<div class="hint">Vergelijking met ${prev}. Een positieve verandering is groen.</div>`;
- const best=(key)=>entries.length?Math.max(...entries.map(e=>n(e[key]))):0;
- $('records').innerHTML=[['Meeste scans op één dag',fmt(best('scans'))],['Meeste vaststellingen op één dag',fmt(best('findings'))],['Meeste treinen op één dag',fmt(best('trains'))],['Langste dienst',fmt(best('hours'))+' uur'],['Meeste kilometers op één dag',fmt(best('km'))+' km']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
- $('averages').innerHTML=[['Scans per dienst',entries.length?fmt(scans/entries.length):'0'],['Scans per gewerkt uur',hours?fmt(scans/hours):'0'],['Gemiddelde dienstduur',entries.length?fmt(hours/entries.length)+' u':'0 u'],['Totaal pauze',fmt(sum(entries,'breaks'))+' min']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
- $('monthlyGoal').value=goal;
+ const prevDate=new Date(now.getFullYear(),now.getMonth()-1,1),prev=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prevEntries=entries.filter(e=>monthKey(e.date)===prev);
+ const metrics=[['Tickets gescand','scans',0],['Vaststellingen','findings',0],['Treinen begeleid','trains',0],['Gewerkte uren',null,2],['Kilometers','km',2]];
+ $('comparison').innerHTML=metrics.map(([label,key,d])=>{let a=key?sum(thisMonth,key):thisMonth.reduce((v,e)=>v+getHours(e),0),b=key?sum(prevEntries,key):prevEntries.reduce((v,e)=>v+getHours(e),0),diff=a-b,cls=diff>=0?'positive':'negative';return `<div class="compareline"><span>${label}</span><span>${fmt(a,d)} <span class="${cls}">(${diff>=0?'+':''}${fmt(diff,d)})</span></span></div>`}).join('')+`<div class="hint">Vergelijking met ${prev}. Een positieve verandering is groen.</div>`;
+ const best=(key)=>entries.length?Math.max(...entries.map(e=>n(e[key]))):0, longest=entries.length?Math.max(...entries.map(getHours)):0;
+ $('records').innerHTML=[['Meeste scans op één dag',fmt(best('scans'),0)],['Meeste vaststellingen op één dag',fmt(best('findings'),0)],['Meeste treinen op één dag',fmt(best('trains'),0)],['Langste dienst',timeText(Math.round(longest*60))],['Meeste kilometers op één dag',fmt(best('km'),2)+' km']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
+ $('averages').innerHTML=[['Scans per dienst',entries.length?fmt(scans/entries.length):'0'],['Scans per gewerkt uur',hours?fmt(scans/hours):'0'],['Gemiddelde dienstduur',entries.length?timeText(Math.round(hours/entries.length*60)):'0 u'],['Gemiddelde kilometers',entries.length?fmt(sum(entries,'km')/entries.length,2)+' km':'0 km']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
+ $('monthlyGoal').value=goal.scans;$('findingsGoal').value=goal.findings;$('kmGoal').value=goal.km;
+ renderCharts(thisMonth,goal);renderTimeStats();
 }
-function entryHTML(e){return `<div class="entry"><div class="row"><strong>${new Date(e.date+'T12:00:00').toLocaleDateString('nl-BE')} · ${e.type}</strong><span class="pill">+${e.xp} XP</span></div><div class="entrymeta">🎟️ ${fmt(e.scans)} scans · ⚖️ ${fmt(e.findings)} vaststellingen · 🚆 ${fmt(e.trains)} treinen<br>⏱️ ${fmt(e.hours)} u · ☕ ${fmt(e.breaks)} min pauze · 🛤️ ${fmt(e.km)} km</div>${e.notes?`<div class="entrymeta">${escapeHTML(e.notes)}</div>`:''}</div>`}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCharts(thisMonth,goal){
+ const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key:k,label:d.toLocaleDateString('nl-BE',{month:'short'}),items:entries.filter(e=>monthKey(e.date)===k)})}
+ const max=Math.max(1,...months.map(m=>sum(m.items,'scans')));
+ $('monthlyChart').innerHTML=months.map(m=>`<div class="chartrow"><span>${m.label}</span><div class="chartbar"><span style="width:${sum(m.items,'scans')/max*100}%"></span></div><strong>${fmt(sum(m.items,'scans'),0)}</strong></div>`).join('');
+ const checks=[['Tickets',sum(thisMonth,'scans'),goal.scans],['Vaststellingen',sum(thisMonth,'findings'),goal.findings],['Kilometers',sum(thisMonth,'km'),goal.km]];
+ $('monthlyChart').innerHTML+='<div class="hint" style="margin-top:14px"><strong>Maanddoelen</strong></div>'+checks.map(([name,v,g])=>`<div class="compareline"><span>${name}</span><strong>${fmt(v,name==='Kilometers'?2:0)} / ${fmt(g,name==='Kilometers'?2:0)}</strong></div>`).join('');
+}
+function renderTimeStats(){
+ const eligible=entries.map(getOvertime).filter(v=>v!==null),totalOT=eligible.reduce((a,v)=>a+v,0),hours=entries.reduce((a,e)=>a+getHours(e),0);
+ const now=new Date(),year=String(now.getFullYear()),thisYear=entries.filter(e=>e.date.startsWith(year)),yearOT=thisYear.map(getOvertime).filter(v=>v!==null).reduce((a,v)=>a+v,0);
+ $('timeStats').innerHTML=[['Totaal gewerkte tijd',timeText(Math.round(hours*60))],['Geregistreerde overuren',timeText(totalOT)],['Overuren dit jaar',timeText(yearOT)],['Diensten met berekenbare overuren',eligible.length+' / '+entries.length]].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('')+(entries.some(e=>getOvertime(e)===null)?'<div class="hint">Voor oudere diensten zonder begin- en einduren kunnen geen overuren berekend worden.</div>':'');
+}
+function entryHTML(e){
+ const overtime=getOvertime(e),duration=Math.round(getHours(e)*60);
+ const times=e.startTime?`<br>🕒 ${e.startTime} – ${e.actualEndTime} · ${timeText(duration)} · ⏱️ ${overtime===null?'overuren onbekend':timeText(overtime)+' overuur'}`:'<br>⏱️ '+fmt(getHours(e),2)+' u (oude registratie)';
+ return `<div class="entry"><div class="row"><strong>${new Date(e.date+'T12:00:00').toLocaleDateString('nl-BE')} · ${escapeHTML(e.type)}</strong><span class="pill">+${e.xp||0} XP</span></div><div class="entrymeta">🎟️ ${fmt(e.scans,0)} scans · ⚖️ ${fmt(e.findings,0)} vaststellingen · 🚆 ${fmt(e.trains,0)} treinen${times}<br>🛤️ ${fmt(e.km,2)} km</div>${e.notes?`<div class="entrymeta">${escapeHTML(e.notes)}</div>`:''}<div class="entryactions"><button class="secondary" onclick="editEntry('${e.id}')">✏️ Bewerken</button><button class="danger" onclick="deleteEntry('${e.id}')">Verwijderen</button></div></div>`;
+}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function calcLive(){
+ const a=durationMinutes($('startTime').value,$('actualEndTime').value),p=durationMinutes($('startTime').value,$('plannedEndTime').value);
+ $('liveHours').textContent=a===null?'Vul alle tijden in':timeText(a);
+ $('liveOvertime').textContent=a===null||p===null?'—':timeText(Math.max(0,a-p));
+}
+['startTime','plannedEndTime','actualEndTime'].forEach(id=>$(id).addEventListener('input',calcLive));
+function resetForm(){
+ $('entryForm').reset();$('date').value=new Date().toISOString().slice(0,10);['scans','findings','trains','km'].forEach(id=>$(id).value=0);
+ editingId=null;$('formTitle').textContent='Nieuwe dienst ✍️';$('saveEntryBtn').textContent='💾 Dienst opslaan & XP verdienen';$('cancelEditBtn').classList.add('hidden');$('liveHours').textContent='—';$('liveOvertime').textContent='—';
+}
+function editEntry(id){
+ const e=entries.find(x=>x.id===id);if(!e)return;editingId=id;
+ $('date').value=e.date;$('type').value=e.type;$('scans').value=e.scans;$('findings').value=e.findings;$('trains').value=e.trains;$('km').value=e.km??0;$('notes').value=e.notes||'';
+ $('startTime').value=e.startTime||'';$('plannedEndTime').value=e.plannedEndTime||'';$('actualEndTime').value=e.actualEndTime||'';
+ $('formTitle').textContent='Dienst aanpassen ✏️';$('saveEntryBtn').textContent='💾 Wijzigingen opslaan';$('cancelEditBtn').classList.remove('hidden');calcLive();showView('add');
+}
+function cancelEdit(){resetForm();showView('history')}
+function deleteEntry(id){if(!confirm('Deze dienst verwijderen?'))return;entries=entries.filter(e=>e.id!==id);saveEntries();render();showToast('Dienst verwijderd.')}
 $('entryForm').addEventListener('submit',ev=>{
- ev.preventDefault();const e={date:$('date').value,type:$('type').value,scans:n($('scans').value),findings:n($('findings').value),trains:n($('trains').value),hours:n($('hours').value),breaks:n($('breaks').value),km:n($('km').value),notes:$('notes').value.trim()};
- if(!e.date){showToast('Kies eerst een datum.');return}
- e.xp=50+Math.min(100,Math.floor(e.scans/100))+Math.min(50,e.trains*2)+Math.min(50,e.findings*3);
- entries.push(e);saveEntries();$('entryForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('scans').value=0;$('findings').value=0;$('trains').value=0;$('hours').value=0;$('breaks').value=0;$('km').value=0;
- showToast(`Dienst opgeslagen! +${e.xp} XP 🎉`);showView('dashboard');
+ ev.preventDefault();
+ const actual=durationMinutes($('startTime').value,$('actualEndTime').value),planned=durationMinutes($('startTime').value,$('plannedEndTime').value);
+ if(!$('date').value){showToast('Kies eerst een datum.');return}
+ if(actual===null||planned===null){showToast('Controleer je begin- en einduren.');return}
+ const e={id:editingId||makeId(),date:$('date').value,type:$('type').value,startTime:$('startTime').value,plannedEndTime:$('plannedEndTime').value,actualEndTime:$('actualEndTime').value,scans:n($('scans').value),findings:n($('findings').value),trains:n($('trains').value),hours:actual/60,plannedHours:planned/60,overtimeMinutes:Math.max(0,actual-planned),km:Math.round(n($('km').value)*100)/100,notes:$('notes').value.trim()};
+ e.xp=xpFor(e);
+ if(editingId){const ix=entries.findIndex(x=>x.id===editingId);if(ix>=0)entries[ix]=e;showToast('Dienst aangepast! Statistieken bijgewerkt. ✨')}
+ else{entries.push(e);showToast(`Dienst opgeslagen! +${e.xp} XP 🎉`)}
+ saveEntries();resetForm();showView('dashboard');
 });
-function saveGoal(){let v=n($('monthlyGoal').value);if(v<1){showToast('Vul een doel groter dan nul in.');return}localStorage.setItem(GOAL,v);render();showToast('Maanddoel opgeslagen! 🎯')}
-function exportCSV(){if(!entries.length){showToast('Er zijn nog geen gegevens.');return}let cols=['date','type','scans','findings','trains','hours','breaks','km','xp','notes'];let csv=[cols.join(';'),...entries.map(e=>cols.map(k=>String(e[k]??'').replace(/;/g,',')).join(';'))].join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'traintrack-diensten.csv')}
+function getGoals(){try{const g=JSON.parse(localStorage.getItem(GOAL)||'{}');return {scans:n(g.scans)||n(g)||5000,findings:n(g.findings)||25,km:n(g.km)||1000}}catch{return {scans:5000,findings:25,km:1000}}}
+function saveGoal(){const g={scans:n($('monthlyGoal').value),findings:n($('findingsGoal').value),km:n($('kmGoal').value)};if(g.scans<1){showToast('Het ticketdoel moet minstens 1 zijn.');return}localStorage.setItem(GOAL,JSON.stringify(g));render();showToast('Maanddoelen opgeslagen! 🎯')}
+function exportCSV(){if(!entries.length){showToast('Er zijn nog geen gegevens.');return}let cols=['date','type','startTime','plannedEndTime','actualEndTime','hours','overtimeMinutes','scans','findings','trains','km','xp','notes'];let csv=[cols.join(';'),...entries.map(e=>cols.map(k=>String(e[k]??'').replace(/;/g,',')).join(';'))].join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'traintrack-diensten.csv')}
 function exportJSON(){download(new Blob([JSON.stringify({entries,goal:localStorage.getItem(GOAL)||5000},null,2)],{type:'application/json'}),'traintrack-backup.json')}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-function importJSON(ev){let file=ev.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error();if(!confirm('Je huidige gegevens worden vervangen. Doorgaan?'))return;entries=d.entries;saveEntries();if(d.goal)localStorage.setItem(GOAL,d.goal);render();showToast('Back-up teruggezet!')}catch{showToast('Dit back-upbestand is ongeldig.')}};r.readAsText(file)}
+function importJSON(ev){let file=ev.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error();if(!confirm('Je huidige gegevens worden vervangen. Doorgaan?'))return;entries=d.entries.map(e=>({...e,id:e.id||makeId()}));saveEntries();if(d.goal)localStorage.setItem(GOAL,typeof d.goal==='number'?JSON.stringify({scans:d.goal,findings:25,km:1000}):JSON.stringify(d.goal));render();showToast('Back-up teruggezet!')}catch{showToast('Dit back-upbestand is ongeldig.')}};r.readAsText(file)}
 function clearAll(){if(!confirm('Ben je zeker? Alle TrainTrack-gegevens op dit toestel worden verwijderd. Maak eerst een back-up als je ze wilt bewaren.'))return;entries=[];saveEntries();render();showToast('Gegevens gewist.')}
 $('todayText').textContent=new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 $('date').value=new Date().toISOString().slice(0,10);
 render();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>

@@ -1,20 +1,21 @@
-# TrainTrack v1.0
+TRAINTRACK 1.1
+==============
 
-Een smartphone-first webapp voor persoonlijke werkstatistieken.
+Installatie / update:
+1. Maak eerst in de huidige app een JSON-back-up via Statistieken > Gegevens & back-up.
+2. Open je GitHub-repository jordangames4o4-design/traintrack.
+3. Upload/vervang de bestanden index.html, manifest.json en sw.js.
+4. Commit de wijzigingen. GitHub Pages publiceert de update automatisch.
+5. Open TrainTrack opnieuw. Als de oude versie blijft verschijnen, sluit de app volledig en open ze opnieuw. De service worker gebruikt nu cache traintrack-v1-1.
 
-## Testen
-1. Pak de ZIP uit.
-2. Open `index.html` in een moderne browser om de basisfuncties te testen.
-3. Voor installatie als PWA en offline gebruik moet je de bestanden via HTTPS hosten (bijvoorbeeld GitHub Pages).
+Nieuw in 1.1:
+- Diensten bewerken en verwijderen.
+- Exacte begin-, voorziene eind- en werkelijke einduren (minuutprecisie).
+- Automatische werkduur en overuren, ook bij nachtdiensten.
+- Kilometers met twee decimalen.
+- Pauzevelden en pauzestatistieken verwijderd.
+- Uitgebreidere maanddoelen, maandgrafiek, werkuren- en overurenstatistieken.
+- CSV- en JSON-back-up.
 
-## Inbegrepen
-- Dagelijkse diensten registreren: datum, diensttype, scans, vaststellingen, treinen, uren, pauze, kilometers en notities.
-- Dashboard met totalen, XP en levels.
-- Dienstgeschiedenis.
-- Eerste achievements.
-- Maanddoel, vergelijking met vorige maand en persoonlijke records.
-- CSV-export en JSON-back-up/herstel.
-
-## Belangrijk
-Gegevens worden lokaal opgeslagen in de browser van dit toestel. Ze synchroniseren niet automatisch tussen toestellen. Maak regelmatig een back-up via Statistieken.
-Vul geen persoonsgegevens van reizigers in.
+Gegevensbehoud:
+De lokale opslag sleutel traintrack_entries_v1 blijft behouden. Oude diensten blijven bestaan en hun handmatig ingegeven uren tellen mee. Overuren voor oude diensten zonder tijdsgegevens zijn niet bekend en worden niet als nul meegerekend.
