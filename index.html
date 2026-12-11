@@ -24,15 +24,15 @@
     button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
     button.danger{background:#482a34;color:#ffc0c0}.wide{width:100%}
     nav{position:fixed;bottom:0;left:0;right:0;background:#101a2aee;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px 8px max(8px,env(safe-area-inset-bottom))}
-    nav .navinner{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-    nav button{background:transparent;color:var(--muted);padding:9px 3px;font-size:11px}nav button.active{background:#20364a;color:var(--accent)}
+    nav .navinner{max-width:760px;width:100%;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+    nav button{background:transparent;color:var(--muted);padding:8px 1px;font-size:10px;white-space:nowrap}nav button.active{background:#20364a;color:var(--accent)}
     .view{display:none}.view.active{display:block}
     label{display:block;font-size:12px;color:var(--muted);margin:12px 0 6px}
     input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0e1929;color:var(--text);font:inherit;min-width:0}
     textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.hint{font-size:11px;color:var(--muted);margin-top:5px}
     .entry{padding:13px;margin:9px 0}.entry strong{font-size:14px}.entrymeta{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.6}
     .badgegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.achievement{padding:12px;opacity:.48}.achievement.unlocked{opacity:1;border-color:#397e70;background:#172e32}
-    .achicon{font-size:25px}.achname{font-size:13px;font-weight:800;margin:5px 0}.achdesc{font-size:11px;color:var(--muted)}
+    .achicon{font-size:25px}.achname{font-size:13px;font-weight:800;margin:5px 0}.achdesc{font-size:11px;color:var(--muted)}.achdate{font-size:10px;color:var(--accent);margin-top:7px}.achreward{font-size:10px;color:var(--gold);margin-top:5px}.reportmetric{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.reportmetric strong{text-align:right}.reportsection{margin-top:12px}
     .compareline{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}.positive{color:var(--accent)}.negative{color:var(--danger)}
     .empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}.toast{position:fixed;left:50%;bottom:85px;transform:translateX(-50%);background:#d7fff1;color:#09241c;padding:11px 16px;border-radius:999px;font-weight:800;font-size:13px;display:none;z-index:9;white-space:nowrap}
     .muted{color:var(--muted)}.goalrow{display:flex;gap:9px;align-items:center}.goalrow input{max-width:130px}.entryactions{display:flex;gap:7px;margin-top:10px}.entryactions button{padding:8px 11px;font-size:12px}.chartrow{display:grid;grid-template-columns:78px 1fr 48px;gap:8px;align-items:center;margin:10px 0;font-size:12px}.chartbar{height:10px;background:#26384d;border-radius:20px;overflow:hidden}.chartbar span{display:block;height:100%;background:var(--accent);border-radius:20px}.timegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.formhint{font-size:11px;color:var(--muted);margin-top:5px}.hidden{display:none!important}
@@ -66,7 +66,7 @@
       <div class="small" id="goalText">Stel je maanddoel in bij Statistieken.</div>
     </div>
     <div class="panel">
-      <h2>🏅 Volgende mijlpalen</h2>
+      <div class="sectionhead"><h2>🏅 Volgende mijlpalen</h2><button class="secondary" onclick="showView('achievementsView')">Alle achievements</button></div>
       <div id="nextAchievements" class="badgegrid"></div>
     </div>
     <div class="panel">
@@ -132,12 +132,44 @@
       <button class="danger wide" style="margin-top:14px" onclick="clearAll()">Wis alle gegevens</button>
     </div>
   </section>
+
+  <section id="achievementsView" class="view">
+    <div class="title">Mijn achievements 🏅</div>
+    <div class="sub">Hier vind je al je ontgrendelde prestaties én wat je nog kunt verdienen.</div>
+    <div class="panel">
+      <div class="sectionhead"><h2>🏆 Mijn verzameling</h2><strong id="achievementCount">0 / 0</strong></div>
+      <div class="bar"><span id="achievementBar"></span></div>
+      <div class="small" id="achievementSummary">Nog geen achievements ontgrendeld.</div>
+    </div>
+    <div class="panel"><h2>✅ Behaald</h2><div id="unlockedAchievements" class="badgegrid"></div></div>
+    <div class="panel"><h2>🔒 Nog te behalen</h2><div id="lockedAchievements" class="badgegrid"></div></div>
+  </section>
+
+  <section id="reports" class="view">
+    <div class="title">Rapporten 📈</div>
+    <div class="sub">Bekijk je prestaties per maand en per kalenderjaar.</div>
+    <div class="panel">
+      <h2>📅 Maandrapport</h2>
+      <label for="reportMonth">Kies een maand</label><input id="reportMonth" type="month">
+      <div id="monthReport"></div>
+      <button class="secondary wide" style="margin-top:12px" onclick="exportReport('month')">⬇ Exporteer maandrapport (CSV)</button>
+    </div>
+    <div class="panel">
+      <h2>🗓️ Jaarrapport</h2>
+      <label for="reportYear">Kies een jaar</label><select id="reportYear"></select>
+      <div id="yearReport"></div>
+      <button class="secondary wide" style="margin-top:12px" onclick="exportReport('year')">⬇ Exporteer jaarrapport (CSV)</button>
+    </div>
+    <div class="panel"><h2>📊 Maandoverzicht</h2><div id="yearMonths"></div></div>
+  </section>
 </div>
 <nav><div class="navinner">
   <button class="active" data-view="dashboard" onclick="showView('dashboard')">🏠<br>Home</button>
   <button data-view="add" onclick="showView('add')">➕<br>Dienst</button>
-  <button data-view="history" onclick="showView('history')">📚<br>Geschiedenis</button>
-  <button data-view="stats" onclick="showView('stats')">🏆<br>Stats</button>
+  <button data-view="history" onclick="showView('history')">📚<br>Diensten</button>
+  <button data-view="achievementsView" onclick="showView('achievementsView')">🏅<br>Badges</button>
+  <button data-view="reports" onclick="showView('reports')">📈<br>Rapport</button>
+  <button data-view="stats" onclick="showView('stats')">⚙️<br>Stats</button>
 </div></nav>
 <div id="toast" class="toast"></div>
 <script>
@@ -176,32 +208,77 @@ function getOvertime(e){
  }
  return null;
 }
-function totalXP(){return entries.reduce((a,e)=>a+n(e.xp),0)}
+function totalXP(){return entries.reduce((a,e)=>a+n(e.xp),0)+Object.values(achievementState).reduce((a,v)=>a+n(v.reward),0)}
 function levelInfo(xp){let level=Math.floor(xp/500)+1,within=xp%500;let names=['Starter','Perronverkenner','Ticketkampioen','Spoorprofessional','Conducteur-elite','Meester op het spoor'];return {level,within,name:names[Math.min(level-1,names.length-1)]}}
 function xpFor(e){return 50+Math.min(100,Math.floor(n(e.scans)/100))+Math.min(50,n(e.trains)*2)+Math.min(50,n(e.findings)*3)}
 function showToast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));render();window.scrollTo(0,0)}
+const ACH_KEY='traintrack_achievements_v1';
+let achievementState=loadAchievementState();
+function loadAchievementState(){try{return JSON.parse(localStorage.getItem(ACH_KEY)||'{}')}catch{return {}}}
+function saveAchievementState(){localStorage.setItem(ACH_KEY,JSON.stringify(achievementState))}
+function achievementCatalog(){
+ const scans=sum(entries,'scans'),findings=sum(entries,'findings'),trains=sum(entries,'trains'),km=sum(entries,'km');
+ const overtime=entries.reduce((a,e)=>a+(getOvertime(e)||0),0);
+ const days=new Set(entries.map(e=>e.date)).size;
+ const nights=entries.filter(e=>e.type==='Nacht').length;
+ const longShifts=entries.filter(e=>getHours(e)>=9).length;
+ const catalog=[];
+ const tiers=(id,icon,name,desc,values,metric)=>values.forEach((v,i)=>catalog.push({
+   id:id+'_'+(i+1),icon, name: name+(values.length>1?' '+['I','II','III','IV','V'][i]:''), 
+   desc:desc.replace('{n}',fmt(v,0)), target:v, current:metric, reward:25+(i*25)
+ }));
+ tiers('scans','🎟️','Ticketkampioen','Scan {n} tickets',[1000,5000,10000,25000,50000],scans);
+ tiers('findings','⚖️','Oog voor controle','Maak {n} vaststellingen',[10,25,50,100,250],findings);
+ tiers('trains','🚆','Spoorheld','Begeleid {n} treinen',[25,50,100,250,500],trains);
+ tiers('shifts','🗓️','Doorzetter','Registreer {n} diensten',[7,25,50,100,250],entries.length);
+ tiers('km','🛤️','Kilometervreter','Leg {n} kilometer af',[100,500,1000,2500,5000],km);
+ tiers('overtime','⏱️','Overurenmaker','Werk {n} uur over',[5,10,25,50],overtime/60);
+ tiers('nights','🌙','Nachtuil','Werk {n} nachtdiensten',[5,10,25],nights);
+ tiers('long','💪','Langeafstandswerker','Werk {n} diensten van minstens 9 uur',[5,10,25],longShifts);
+ catalog.unshift({id:'first_shift',icon:'🚦',name:'Eerste dienst',desc:'Registreer je eerste dienst',target:1,current:entries.length,reward:25});
+ catalog.push({id:'calendar_days',icon:'📆',name:'Vaste waarde',desc:'Werk op 100 verschillende dagen',target:100,current:days,reward:100});
+ return catalog;
+}
+function evaluateAchievements(){
+ let newly=[];
+ achievementCatalog().forEach(a=>{
+  if(a.current>=a.target&&!achievementState[a.id]){
+   achievementState[a.id]={unlockedAt:new Date().toISOString(),reward:a.reward};
+   newly.push(a);
+  }
+ });
+ if(newly.length){saveAchievementState();newly.forEach(a=>showToast('Achievement behaald: '+a.name+' (+'+a.reward+' XP) 🏅'))}
+ return newly;
+}
 function achievements(){
- const s=sum(entries,'scans'),f=sum(entries,'findings'),t=sum(entries,'trains'),km=sum(entries,'km');
- return [
-  ['🚦','Eerste dienst','Registreer je eerste dienst',entries.length>=1],
-  ['🎟️','Ticketstarter','Scan 1.000 tickets',s>=1000],
-  ['🎫','Ticketmeester','Scan 10.000 tickets',s>=10000],
-  ['⚖️','Oog voor controle','Maak 25 vaststellingen',f>=25],
-  ['🚆','Spoorontdekker','Begeleid 50 treinen',t>=50],
-  ['🔥','Volhouder','Registreer 7 diensten',entries.length>=7],
-  ['🌟','Duizendpoot','Registreer 25 diensten',entries.length>=25],
-  ['🛤️','Kilometervreter','Leg 1.000 km vast',km>=1000],
-  ['⏱️','Overurenmaker','Maak 10 uur overuren',entries.reduce((a,e)=>a+(getOvertime(e)||0),0)>=600]
- ];
+ const catalog=achievementCatalog();
+ return catalog.map(a=>({...a,unlocked:!!achievementState[a.id],unlockedAt:achievementState[a.id]?.unlockedAt||null}));
+}
+function achievementCard(a){
+ const unlocked=a.unlocked;
+ const progress=Math.min(100,Math.round((a.current/a.target)*100));
+ const earned=unlocked&&a.unlockedAt?new Date(a.unlockedAt).toLocaleDateString('nl-BE'):'';
+ return `<div class="achievement ${unlocked?'unlocked':''}"><div class="achicon">${unlocked?a.icon:'🔒'}</div><div class="achname">${escapeHTML(a.name)}</div><div class="achdesc">${escapeHTML(a.desc)}</div><div class="achreward">+${a.reward} XP</div>${unlocked?`<div class="achdate">Behaald op ${earned}</div>`:`<div class="small">${fmt(a.current,0)} / ${fmt(a.target,0)} · ${progress}%</div><div class="bar" style="margin-top:6px"><span style="width:${progress}%"></span></div>`}</div>`;
+}
+function renderAchievements(){
+ const all=achievements(),earned=all.filter(a=>a.unlocked),locked=all.filter(a=>!a.unlocked);
+ $('achievementCount').textContent=earned.length+' / '+all.length;
+ $('achievementBar').style.width=(all.length?earned.length/all.length*100:0)+'%';
+ $('achievementSummary').textContent=fmt(earned.reduce((s,a)=>s+a.reward,0),0)+' bonus-XP verdiend met achievements.';
+ $('unlockedAchievements').innerHTML=earned.length?earned.map(achievementCard).join(''):'<div class="empty">Je hebt nog geen achievements behaald. Je eerste prestatie wacht op je!</div>';
+ $('lockedAchievements').innerHTML=locked.length?locked.map(achievementCard).join(''):'<div class="empty">Alles ontgrendeld! Je bent een echte spoorlegende. 🚆</div>';
+ const next=locked.slice(0,4);
+ $('nextAchievements').innerHTML=next.length?next.map(a=>`<div class="achievement"><div class="achicon">${a.icon}</div><div class="achname">${escapeHTML(a.name)}</div><div class="achdesc">${escapeHTML(a.desc)}</div><div class="small">${fmt(a.current,0)} / ${fmt(a.target,0)}</div></div>`).join(''):'<div class="sub">Alle achievements behaald! 🚀</div>';
 }
 function render(){
+ evaluateAchievements();
  const xp=totalXP(),li=levelInfo(xp),scans=sum(entries,'scans'),findings=sum(entries,'findings'),trains=sum(entries,'trains'),hours=entries.reduce((a,e)=>a+getHours(e),0);
  $('levelPill').textContent='LEVEL '+li.level;$('levelName').textContent=li.name;$('xpBar').style.width=(li.within/500*100)+'%';$('xpText').textContent=`${fmt(xp,0)} XP · ${fmt(li.within,0)} / 500 XP naar volgend level`;
  $('totalScans').textContent=fmt(scans,0);$('totalFindings').textContent=fmt(findings,0);$('totalTrains').textContent=fmt(trains,0);$('totalHours').textContent=fmt(hours,2)+' u';
  const now=new Date(),mk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),thisMonth=entries.filter(e=>monthKey(e.date)===mk),goal=getGoals(),monthScans=sum(thisMonth,'scans'),pct=Math.min(100,Math.round(monthScans/(goal.scans||5000)*100));
  $('goalPercent').textContent=pct+'%';$('goalBar').style.width=pct+'%';$('goalText').textContent=`${fmt(monthScans,0)} / ${fmt(goal.scans||5000,0)} tickets gescand deze maand`;
- const unlocked=achievements();$('nextAchievements').innerHTML=unlocked.filter(a=>!a[3]).slice(0,4).map(a=>`<div class="achievement"><div class="achicon">${a[0]}</div><div class="achname">${a[1]}</div><div class="achdesc">${a[2]}</div></div>`).join('')||'<div class="sub">Alle huidige achievements behaald! 🚀</div>';
+ renderAchievements();
  const recent=[...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);$('recentEntries').innerHTML=recent.length?recent.map(entryHTML).join(''):'<div class="empty">Nog geen diensten geregistreerd. Je eerste XP wacht op je!</div>';
  $('historyList').innerHTML=entries.length?[...entries].sort((a,b)=>b.date.localeCompare(a.date)).map(entryHTML).join(''):'<div class="empty">Je geschiedenis is nog leeg.</div>';
  const prevDate=new Date(now.getFullYear(),now.getMonth()-1,1),prev=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prevEntries=entries.filter(e=>monthKey(e.date)===prev);
@@ -211,7 +288,7 @@ function render(){
  $('records').innerHTML=[['Meeste scans op één dag',fmt(best('scans'),0)],['Meeste vaststellingen op één dag',fmt(best('findings'),0)],['Meeste treinen op één dag',fmt(best('trains'),0)],['Langste dienst',timeText(Math.round(longest*60))],['Meeste kilometers op één dag',fmt(best('km'),2)+' km']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
  $('averages').innerHTML=[['Scans per dienst',entries.length?fmt(scans/entries.length):'0'],['Scans per gewerkt uur',hours?fmt(scans/hours):'0'],['Gemiddelde dienstduur',entries.length?timeText(Math.round(hours/entries.length*60)):'0 u'],['Gemiddelde kilometers',entries.length?fmt(sum(entries,'km')/entries.length,2)+' km':'0 km']].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('');
  $('monthlyGoal').value=goal.scans;$('findingsGoal').value=goal.findings;$('kmGoal').value=goal.km;
- renderCharts(thisMonth,goal);renderTimeStats();
+ renderCharts(thisMonth,goal);renderTimeStats();renderReports();
 }
 function renderCharts(thisMonth,goal){
  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key:k,label:d.toLocaleDateString('nl-BE',{month:'short'}),items:entries.filter(e=>monthKey(e.date)===k)})}
@@ -225,6 +302,40 @@ function renderTimeStats(){
  const now=new Date(),year=String(now.getFullYear()),thisYear=entries.filter(e=>e.date.startsWith(year)),yearOT=thisYear.map(getOvertime).filter(v=>v!==null).reduce((a,v)=>a+v,0);
  $('timeStats').innerHTML=[['Totaal gewerkte tijd',timeText(Math.round(hours*60))],['Geregistreerde overuren',timeText(totalOT)],['Overuren dit jaar',timeText(yearOT)],['Diensten met berekenbare overuren',eligible.length+' / '+entries.length]].map(([a,b])=>`<div class="compareline"><span>${a}</span><strong>${b}</strong></div>`).join('')+(entries.some(e=>getOvertime(e)===null)?'<div class="hint">Voor oudere diensten zonder begin- en einduren kunnen geen overuren berekend worden.</div>':'');
 }
+
+function reportTotals(list){
+ const hours=list.reduce((a,e)=>a+getHours(e),0);
+ const ot=list.map(getOvertime).filter(v=>v!==null).reduce((a,v)=>a+v,0);
+ return {shifts:list.length,scans:sum(list,'scans'),findings:sum(list,'findings'),trains:sum(list,'trains'),hours,ot,km:sum(list,'km'),
+  scansPerHour:hours?sum(list,'scans')/hours:0,findingsPer100:sum(list,'scans')?sum(list,'findings')/sum(list,'scans')*100:0};
+}
+function reportRows(t){
+ return [['Diensten',fmt(t.shifts,0)],['Tickets gescand',fmt(t.scans,0)],['Vaststellingen',fmt(t.findings,0)],['Treinen begeleid',fmt(t.trains,0)],['Gewerkte tijd',timeText(Math.round(t.hours*60))],['Overuren',timeText(t.ot)],['Kilometers',fmt(t.km,2)+' km'],['Tickets per gewerkt uur',fmt(t.scansPerHour,1)],['Vaststellingen per 100 tickets',fmt(t.findingsPer100,2)]];
+}
+function renderReports(){
+ const now=new Date(),defaultMonth=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ if(!$('reportMonth').value)$('reportMonth').value=defaultMonth;
+ const month=$('reportMonth').value||defaultMonth,monthList=entries.filter(e=>monthKey(e.date)===month),mt=reportTotals(monthList);
+ $('monthReport').innerHTML=reportRows(mt).map(([k,v])=>`<div class="reportmetric"><span>${k}</span><strong>${v}</strong></div>`).join('');
+ const years=[...new Set(entries.map(e=>e.date.slice(0,4)).filter(Boolean))].sort().reverse();
+ if(!years.includes(String(now.getFullYear())))years.unshift(String(now.getFullYear()));
+ const ysel=$('reportYear'),old=ysel.value;ysel.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');ysel.value=years.includes(old)?old:String(now.getFullYear());
+ const year=ysel.value||String(now.getFullYear()),yearList=entries.filter(e=>e.date.startsWith(year)),yt=reportTotals(yearList);
+ $('yearReport').innerHTML=reportRows(yt).map(([k,v])=>`<div class="reportmetric"><span>${k}</span><strong>${v}</strong></div>`).join('');
+ const months=Array.from({length:12},(_,i)=>{const k=year+'-'+String(i+1).padStart(2,'0'),list=yearList.filter(e=>monthKey(e.date)===k),t=reportTotals(list);return {label:new Date(Number(year),i,1).toLocaleDateString('nl-BE',{month:'long'}),...t}});
+ $('yearMonths').innerHTML=months.map(m=>`<div class="compareline"><span>${m.label}</span><strong>${fmt(m.scans,0)} tickets · ${m.shifts} diensten</strong></div>`).join('');
+}
+function exportReport(kind){
+ renderReports();
+ const year=$('reportYear').value,month=$('reportMonth').value;
+ const list=entries.filter(e=>kind==='month'?monthKey(e.date)===month:e.date.startsWith(year));
+ const totals=reportTotals(list),rows=[['Periode',kind==='month'?month:year],...reportRows(totals)];
+ const csv='Onderdeel;Waarde\n'+rows.map(r=>r.map(v=>String(v).replace(/;/g,',')).join(';')).join('\n');
+ download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),`traintrack-rapport-${kind==='month'?month:year}.csv`);
+}
+$('reportMonth').addEventListener('change',renderReports);
+$('reportYear').addEventListener('change',renderReports);
+
 function entryHTML(e){
  const overtime=getOvertime(e),duration=Math.round(getHours(e)*60);
  const times=e.startTime?`<br>🕒 ${e.startTime} – ${e.actualEndTime} · ${timeText(duration)} · ⏱️ ${overtime===null?'overuren onbekend':timeText(overtime)+' overuur'}`:'<br>⏱️ '+fmt(getHours(e),2)+' u (oude registratie)';
@@ -263,12 +374,13 @@ $('entryForm').addEventListener('submit',ev=>{
 function getGoals(){try{const g=JSON.parse(localStorage.getItem(GOAL)||'{}');return {scans:n(g.scans)||n(g)||5000,findings:n(g.findings)||25,km:n(g.km)||1000}}catch{return {scans:5000,findings:25,km:1000}}}
 function saveGoal(){const g={scans:n($('monthlyGoal').value),findings:n($('findingsGoal').value),km:n($('kmGoal').value)};if(g.scans<1){showToast('Het ticketdoel moet minstens 1 zijn.');return}localStorage.setItem(GOAL,JSON.stringify(g));render();showToast('Maanddoelen opgeslagen! 🎯')}
 function exportCSV(){if(!entries.length){showToast('Er zijn nog geen gegevens.');return}let cols=['date','type','startTime','plannedEndTime','actualEndTime','hours','overtimeMinutes','scans','findings','trains','km','xp','notes'];let csv=[cols.join(';'),...entries.map(e=>cols.map(k=>String(e[k]??'').replace(/;/g,',')).join(';'))].join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'traintrack-diensten.csv')}
-function exportJSON(){download(new Blob([JSON.stringify({entries,goal:localStorage.getItem(GOAL)||5000},null,2)],{type:'application/json'}),'traintrack-backup.json')}
+function exportJSON(){download(new Blob([JSON.stringify({format:'TrainTrack backup',version:'1.2',createdAt:new Date().toISOString(),entries,goal:localStorage.getItem(GOAL)||5000,achievements:achievementState},null,2)],{type:'application/json'}),'traintrack-backup-v1.2.json')}
 function download(blob,name){let a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-function importJSON(ev){let file=ev.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error();if(!confirm('Je huidige gegevens worden vervangen. Doorgaan?'))return;entries=d.entries.map(e=>({...e,id:e.id||makeId()}));saveEntries();if(d.goal)localStorage.setItem(GOAL,typeof d.goal==='number'?JSON.stringify({scans:d.goal,findings:25,km:1000}):JSON.stringify(d.goal));render();showToast('Back-up teruggezet!')}catch{showToast('Dit back-upbestand is ongeldig.')}};r.readAsText(file)}
+function importJSON(ev){let file=ev.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.entries))throw Error('entries');if(!confirm('Je huidige diensten, doelen en achievements worden vervangen door de inhoud van deze back-up. Doorgaan?'))return;entries=d.entries.map(e=>({...e,id:e.id||makeId()}));saveEntries();if(d.goal){let g=d.goal;if(typeof g==='string'){try{g=JSON.parse(g)}catch{g=Number(g)}}localStorage.setItem(GOAL,typeof g==='number'?JSON.stringify({scans:g,findings:25,km:1000}):JSON.stringify(g))}achievementState=d.achievements&&typeof d.achievements==='object'?d.achievements:{};saveAchievementState();render();showToast('Back-up teruggezet!')}catch{showToast('Dit back-upbestand is ongeldig.')}finally{ev.target.value=''}};r.readAsText(file)}
 function clearAll(){if(!confirm('Ben je zeker? Alle TrainTrack-gegevens op dit toestel worden verwijderd. Maak eerst een back-up als je ze wilt bewaren.'))return;entries=[];saveEntries();render();showToast('Gegevens gewist.')}
 $('todayText').textContent=new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 $('date').value=new Date().toISOString().slice(0,10);
+$('reportMonth').value=new Date().toISOString().slice(0,7);
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>

@@ -1,21 +1,25 @@
-TRAINTRACK 1.1
+TrainTrack 1.2
 ==============
 
-Installatie / update:
-1. Maak eerst in de huidige app een JSON-back-up via Statistieken > Gegevens & back-up.
-2. Open je GitHub-repository jordangames4o4-design/traintrack.
-3. Upload/vervang de bestanden index.html, manifest.json en sw.js.
-4. Commit de wijzigingen. GitHub Pages publiceert de update automatisch.
-5. Open TrainTrack opnieuw. Als de oude versie blijft verschijnen, sluit de app volledig en open ze opnieuw. De service worker gebruikt nu cache traintrack-v1-1.
+Installatie
+1. Maak eerst een back-up vanuit je huidige TrainTrack (JSON).
+2. Vervang in je GitHub-repository de bestanden index.html, manifest.json en sw.js door de bestanden uit deze map.
+3. Commit de wijzigingen.
+4. Open TrainTrack opnieuw. Als de oude versie zichtbaar blijft, sluit de app volledig en open ze opnieuw.
 
-Nieuw in 1.1:
-- Diensten bewerken en verwijderen.
-- Exacte begin-, voorziene eind- en werkelijke einduren (minuutprecisie).
-- Automatische werkduur en overuren, ook bij nachtdiensten.
-- Kilometers met twee decimalen.
-- Pauzevelden en pauzestatistieken verwijderd.
-- Uitgebreidere maanddoelen, maandgrafiek, werkuren- en overurenstatistieken.
-- CSV- en JSON-back-up.
+Nieuwe onderdelen in 1.2
+- Volledig achievementscherm met alle behaalde en nog te behalen prestaties.
+- Behaaldatum, voortgang en XP-beloning per achievement.
+- Achievement XP telt mee voor je level.
+- Maand- en jaarrapporten met CSV-export.
+- JSON-back-up bevat diensten, doelen en achievements.
+- Herstellen van oudere 1.0/1.1-back-ups blijft ondersteund.
 
-Gegevensbehoud:
-De lokale opslag sleutel traintrack_entries_v1 blijft behouden. Oude diensten blijven bestaan en hun handmatig ingegeven uren tellen mee. Overuren voor oude diensten zonder tijdsgegevens zijn niet bekend en worden niet als nul meegerekend.
+Gegevens
+- Bestaande opslagkeys blijven behouden: traintrack_entries_v1 en traintrack_goal_v1.
+- Achievements worden apart lokaal opgeslagen in traintrack_achievements_v1.
+- Gegevens blijven lokaal op dit toestel en worden niet automatisch gesynchroniseerd.
+- Maak regelmatig een JSON-back-up en bewaar die op een veilige plaats.
+
+Privacy
+Vul geen namen, ticketgegevens of persoonsgegevens van reizigers in.
